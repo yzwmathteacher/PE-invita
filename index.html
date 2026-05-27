@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>体育赛事理性分析系统</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:"Microsoft YaHei",Arial,sans-serif;}
+        body{background:#f4f6f8;max-width:1400px;margin:0 auto;padding:20px;}
+        .header{text-align:center;margin-bottom:15px;}
+        .header h1{font-size:28px;color:#222;}
+        .warn{background:#fff1f0;color:#d32f2f;padding:12px;border-radius:8px;text-align:center;font-weight:bold;margin-bottom:20px;}
+        .card{background:white;border-radius:12px;padding:22px;margin-bottom:20px;box-shadow:0 2px 10px rgba(0,0,0,0.06);}
+        .card-title{font-size:19px;margin-bottom:16px;font-weight:bold;}
+        .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:18px;}
+        select,input{width:100%;padding:11px;border:1px solid #e2e8f0;border-radius:6px;}
+        .btn{background:#007bff;color:white;border:none;padding:13px 24px;border-radius:6px;cursor:pointer;}
+        .table{width:100%;border-collapse:collapse;margin:12px 0;}
+        .table th,.table td{border:1px solid #eaeef2;padding:11px;text-align:center;}
+        .chart-box{height:350px;margin:15px 0;}
+        .profit{background:#f8f9fa;padding:20px;border-radius:8px;line-height:1.8;}
+        .report{background:#fcfdff;padding:24px;border-radius:10px;line-height:1.9;border-left:4px solid #007bff;}
+        .hide{display:none;}
+        .tag{display:inline-block;padding:4px 8px;background:#e6f7ff;color:#007bff;font-size:12px;margin-right:6px;margin-bottom:4px;}
+    </style>
+</head>
+<body>
+<div class="header">
+    <h1>⚽🏀 体育赛事理性分析系统</h1>
+</div>
+<div class="warn">⚠️ 本系统仅为数据娱乐分析，不构成投注建议！理性娱乐，远离赌博！</div>
+
+<div class="card">
+    <div class="card-title">🎯 自由设置比赛</div>
+    <div class="grid">
+        <div><label>赛事类型</label><select id="sportType"><option value="football">足球</option><option value="basketball">篮球</option></select></div>
+        <div><label>联赛</label><select id="league"><option>英超</option><option>西甲</option><option>德甲</option><option>意甲</option><option>法甲</option><option>中超</option><option>NBA</option><option>CBA</option></select></div>
+        <div><label>主队</label><select id="homeTeam"></select></div>
+        <div><label>客队</label><select id="awayTeam"></select></div>
+        <div><label>投入金额</label><input type="number" id="betAmount" value="2"></div>
+    </div>
+    <button class="btn" onclick="start()">🚀 开始全面分析</button>
+</div>
+
+<div id="result" class="hide">
+    <div class="card"><div class="card-title">📊 盘口赔率</div><table class="table" id="oddsTable"></table></div>
+    <div class="card"><div class="card-title">📈 赔率走势</div><div class="chart-box"><canvas id="oddsChart"></canvas></div></div>
+    <div class="card"><div class="card-title">💰 收益计算</div><div class="profit" id="profitResult"></div></div>
+    <div class="card"><div class="card-title">📄 深度分析报告</div><div class="report" id="report"></div></div>
+</div>
+
+<script>
+let chart;
+const footballTeams = ["阿森纳","切尔西","利物浦","曼联","曼城","热刺","巴塞罗那","皇家马德里","拜仁","尤文","巴黎","上海申花","山东泰山","上海海港","北京国安"];
+const basketballTeams = ["湖人","勇士","凯尔特人","雄鹿","广东","辽宁","浙江","北京","上海","广州"];
+
+window.onload = () => {
+    loadTeams();
+    document.getElementById('sportType').addEventListener('change', loadTeams);
+};
+
+function loadTeams() {
+    let list = document.getElementById('sportType').value == 'football' ? footballTeams : basketballTeams;
+    let h = document.getElementById('homeTeam');
+    let a = document.getElementById('awayTeam');
+    h.innerHTML = a.innerHTML = '';
+    list.forEach(t => {
+        h.innerHTML += `<option>${t}</option>`;
+        a.innerHTML += `<option>${t}</option>`;
+    });
+}
+
+function start() {
+    let home = document.getElementById('homeTeam').value;
+    let away = document.getElementById('awayTeam').value;
+    let money = +document.getElementById('betAmount').value;
+    let isFB = document.getElementById('sportType').value == 'football';
+    if (home == away) { alert("主客场不能相同"); return; }
+    document.getElementById('result').classList.remove('hide');
+
+    let odds = isFB ? {h:2.15,d:3.35,a:2.90} : {h:1.88,a:1.98};
+    renderOdds(odds,isFB);
+    drawChart(odds);
+    calc(odds,money,isFB);
+    makeReport(home,away,odds);
+}
+
+function renderOdds(o,f){
+    document.getElementById('oddsTable').innerHTML = f ? `
+<tr><th>类型</th><th>主胜</th><th>平局</th><th>客胜</th></tr>
+<tr><td>欧盘</td><td>${o.h}</td><td>${o.d}</td><td>${o.a}</td></tr>`:`
+<tr><th>类型</th><th>主胜</th><th>客胜</th></tr>
+<tr><td>标准</td><td>${o.h}</td><td>${o.a}</td></tr>`;
+}
+
+function drawChart(o){
+    let ctx = document.getElementById('oddsChart').getContext('2d');
+    if(chart)chart.destroy();
+    chart = new Chart(ctx,{
+        type:'line',
+        data:{
+            labels:["24h前","20h","16h","12h","8h","4h","当前"],
+            datasets:[{label:"主胜",data:[o.h-0.1,o.h-0.05,o.h,o.h,o.h,o.h,o.h],borderColor:"red",fill:false},
+                     {label:"客胜",data:[o.a-0.1,o.a-0.05,o.a,o.a,o.a,o.a,o.a],borderColor:"blue",fill:false}]
+        },
+        options:{responsive:true,maintainAspectRatio:false}
+    });
+}
+
+function calc(o,m,f){
+    let t = `投入：${m}元<br>收益=本金×赔率-本金<br><br>`;
+    if(f){
+        t+=`主胜：${(m*o.h).toFixed(2)}元 净+${(m*o.h-m).toFixed(2)}<br>`;
+        t+=`平局：${(m*o.d).toFixed(2)}元 净+${(m*o.d-m).toFixed(2)}<br>`;
+        t+=`客胜：${(m*o.a).toFixed(2)}元 净+${(m*o.a-m).toFixed(2)}`;
+    }else{
+        t+=`主胜：${(m*o.h).toFixed(2)}元 净+${(m*o.h-m).toFixed(2)}<br>`;
+        t+=`客胜：${(m*o.a).toFixed(2)}元 净+${(m*o.a-m).toFixed(2)}`;
+    }
+    document.getElementById('profitResult').innerHTML = t;
+}
+
+function makeReport(h,a,o){
+    let heat = o.h < o.a ? "主队更热" : "客队更热";
+    document.getElementById('report').innerHTML = `
+比赛：${h} vs ${a}<br><br>
+<span class="tag">热度</span> ${heat}<br>
+<span class="tag">走势</span> 赔率平稳<br>
+<span class="tag">状态</span> 球队状态正常<br><br>
+<strong>综合结论：数据仅供娱乐参考，理性看待，拒绝赌博。</strong>`;
+}
+</script>
+</body>
+</html>

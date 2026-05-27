@@ -3,132 +3,292 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>体育赛事理性分析系统</title>
+    <title>体彩竞彩赛事分析系统 | 含盘口KPI指标</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         *{margin:0;padding:0;box-sizing:border-box;font-family:"Microsoft YaHei",Arial,sans-serif;}
         body{background:#f4f6f8;max-width:1400px;margin:0 auto;padding:20px;}
         .header{text-align:center;margin-bottom:15px;}
-        .header h1{font-size:28px;color:#222;}
+        .header h1{font-size:26px;color:#222;}
+        .header p{color:#666;margin-top:6px;}
         .warn{background:#fff1f0;color:#d32f2f;padding:12px;border-radius:8px;text-align:center;font-weight:bold;margin-bottom:20px;}
-        .card{background:white;border-radius:12px;padding:22px;margin-bottom:20px;box-shadow:0 2px 10px rgba(0,0,0,0.06);}
+        .card{background:white;border-radius:12px;padding:22px;margin-bottom:20px;box-shadow:0 2px 10px rgba(0,0,0.06);}
         .card-title{font-size:19px;margin-bottom:16px;font-weight:bold;}
         .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:18px;}
-        select,input{width:100%;padding:11px;border:1px solid #e2e8f0;border-radius:6px;}
-        .btn{background:#007bff;color:white;border:none;padding:13px 24px;border-radius:6px;cursor:pointer;}
+        select,input{width:100%;padding:11px;border:1px solid #e2e8f0;border-radius:6px;font-size:15px;}
+        .btn{background:#007bff;color:white;border:none;padding:13px 24px;border-radius:6px;cursor:pointer;font-size:15px;}
+        .btn:hover{background:#0056b3;}
         .table{width:100%;border-collapse:collapse;margin:12px 0;}
         .table th,.table td{border:1px solid #eaeef2;padding:11px;text-align:center;}
+        .table th{background:#f8f9fa;}
         .chart-box{height:350px;margin:15px 0;}
-        .profit{background:#f8f9fa;padding:20px;border-radius:8px;line-height:1.8;}
-        .report{background:#fcfdff;padding:24px;border-radius:10px;line-height:1.9;border-left:4px solid #007bff;}
+        .profit{background:#f8f9fa;padding:20px;border-radius:8px;line-height:1.8;font-size:15px;}
+        .report{background:#fcfdff;padding:24px;border-radius:10px;line-height:1.9;font-size:15px;border-left:4px solid #007bff;}
+        .kpi-box{background:#f0f7ff;padding:18px;border-radius:8px;margin:12px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;}
+        .kpi-item{text-align:center;padding:10px;background:#fff;border-radius:6px;}
+        .kpi-label{font-size:13px;color:#666;}
+        .kpi-value{font-size:18px;font-weight:bold;color:#007bff;margin-top:4px;}
         .hide{display:none;}
-        .tag{display:inline-block;padding:4px 8px;background:#e6f7ff;color:#007bff;font-size:12px;margin-right:6px;margin-bottom:4px;}
+        .tag{display:inline-block;padding:4px 8px;background:#e6f7ff;color:#007bff;font-size:12px;border-radius:4px;margin-right:6px;margin-bottom:4px;}
     </style>
 </head>
 <body>
 <div class="header">
-    <h1>⚽🏀 体育赛事理性分析系统</h1>
+    <h1>⚽🏀 体彩竞彩赛事分析系统</h1>
+    <p>足球+篮球 | 官方盘口 + 盘口KPI指标 | 模拟真实数据</p>
 </div>
-<div class="warn">⚠️ 本系统仅为数据娱乐分析，不构成投注建议！理性娱乐，远离赌博！</div>
+
+<div class="warn">
+    ⚠️ 本系统仅模拟数据用于学习参考，不构成投注建议。理性参与，远离赌博！
+</div>
 
 <div class="card">
-    <div class="card-title">🎯 自由设置比赛</div>
+    <div class="card-title">🎯 选择赛事</div>
     <div class="grid">
-        <div><label>赛事类型</label><select id="sportType"><option value="football">足球</option><option value="basketball">篮球</option></select></div>
-        <div><label>联赛</label><select id="league"><option>英超</option><option>西甲</option><option>德甲</option><option>意甲</option><option>法甲</option><option>中超</option><option>NBA</option><option>CBA</option></select></div>
-        <div><label>主队</label><select id="homeTeam"></select></div>
-        <div><label>客队</label><select id="awayTeam"></select></div>
-        <div><label>投入金额</label><input type="number" id="betAmount" value="2"></div>
+        <div class="form-group">
+            <label>赛事类型</label>
+            <select id="sportType">
+                <option value="football">足球</option>
+                <option value="basketball">篮球</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>联赛</label>
+            <select id="league"></select>
+        </div>
+        <div class="form-group">
+            <label>主队</label>
+            <select id="homeTeam"></select>
+        </div>
+        <div class="form-group">
+            <label>客队</label>
+            <select id="awayTeam"></select>
+        </div>
+        <div class="form-group">
+            <label>投注金额(元)</label>
+            <input type="number" id="betAmount" value="2" min="1" max="1000">
+        </div>
     </div>
-    <button class="btn" onclick="start()">🚀 开始全面分析</button>
+    <button class="btn" onclick="startAnalyze()">🚀 开始分析</button>
 </div>
 
-<div id="result" class="hide">
-    <div class="card"><div class="card-title">📊 盘口赔率</div><table class="table" id="oddsTable"></table></div>
-    <div class="card"><div class="card-title">📈 赔率走势</div><div class="chart-box"><canvas id="oddsChart"></canvas></div></div>
-    <div class="card"><div class="card-title">💰 收益计算</div><div class="profit" id="profitResult"></div></div>
-    <div class="card"><div class="card-title">📄 深度分析报告</div><div class="report" id="report"></div></div>
+<div id="resultArea" class="hide">
+    <!-- 新增：盘口KPI指标区 -->
+    <div class="card">
+        <div class="card-title">📈 盘口核心KPI指标</div>
+        <div class="kpi-box" id="kpiBox"></div>
+    </div>
+
+    <div class="card">
+        <div class="card-title">📊 体彩官方盘口</div>
+        <table class="table" id="oddsTable"></table>
+    </div>
+    <div class="card">
+        <div class="card-title">📉 24小时赔率走势</div>
+        <div class="chart-box"><canvas id="oddsChart"></canvas></div>
+    </div>
+    <div class="card">
+        <div class="card-title">💰 收益明细计算</div>
+        <div class="profit" id="profitResult"></div>
+    </div>
+    <div class="card">
+        <div class="card-title">📄 综合分析报告</div>
+        <div class="report" id="analysisReport"></div>
+    </div>
 </div>
 
 <script>
-let chart;
-const footballTeams = ["阿森纳","切尔西","利物浦","曼联","曼城","热刺","巴塞罗那","皇家马德里","拜仁","尤文","巴黎","上海申花","山东泰山","上海海港","北京国安"];
-const basketballTeams = ["湖人","勇士","凯尔特人","雄鹿","广东","辽宁","浙江","北京","上海","广州"];
+let chart = null;
 
-window.onload = () => {
-    loadTeams();
-    document.getElementById('sportType').addEventListener('change', loadTeams);
+const teamData = {
+    football: {
+        leagueList: ["英超","西甲","德甲","意甲","法甲","中超","欧冠","亚冠"],
+        teamList: [
+            "阿森纳","切尔西","利物浦","曼联","曼城","热刺","纽卡斯尔","布莱顿",
+            "巴塞罗那","皇家马德里","马德里竞技","塞维利亚","皇家社会","比利亚雷亚尔",
+            "拜仁慕尼黑","多特蒙德","莱比锡","勒沃库森","柏林联合",
+            "尤文图斯","AC米兰","国际米兰","那不勒斯","罗马","亚特兰大",
+            "巴黎圣日耳曼","马赛","摩纳哥","里昂","里尔",
+            "上海申花","山东泰山","上海海港","北京国安","成都蓉城","武汉三镇",
+            "利雅得胜利","利雅得新月","浦和红钻","全北现代"
+        ]
+    },
+    basketball: {
+        leagueList: ["NBA","CBA","欧洲篮球联赛","WNBA"],
+        teamList: [
+            "湖人","勇士","凯尔特人","雄鹿","掘金","太阳","独行侠","快船","76人","骑士",
+            "灰熊","国王","热火","尼克斯","公牛","猛龙","老鹰","黄蜂","开拓者","爵士",
+            "森林狼","鹈鹕","步行者","奇才","魔术","活塞","雷霆","马刺","火箭","篮网",
+            "广东","辽宁","新疆","北京","浙江","广厦","北控","青岛","福建","山东",
+            "皇马男篮","巴萨男篮","费内巴切","奥林匹亚科斯",
+            "拉斯维加斯王牌","芝加哥天空","康涅狄格太阳","西雅图风暴"
+        ]
+    }
 };
 
-function loadTeams() {
-    let list = document.getElementById('sportType').value == 'football' ? footballTeams : basketballTeams;
-    let h = document.getElementById('homeTeam');
-    let a = document.getElementById('awayTeam');
-    h.innerHTML = a.innerHTML = '';
-    list.forEach(t => {
-        h.innerHTML += `<option>${t}</option>`;
-        a.innerHTML += `<option>${t}</option>`;
+window.onload = () => {
+    loadLeagueAndTeam();
+    document.getElementById('sportType').addEventListener('change', loadLeagueAndTeam);
+};
+
+function loadLeagueAndTeam() {
+    const type = document.getElementById('sportType').value;
+    const data = teamData[type];
+    const leagueSel = document.getElementById('league');
+    const homeSel = document.getElementById('homeTeam');
+    const awaySel = document.getElementById('awayTeam');
+    leagueSel.innerHTML = '';
+    homeSel.innerHTML = '';
+    awaySel.innerHTML = '';
+    data.leagueList.forEach(league => leagueSel.innerHTML += `<option>${league}</option>`);
+    data.teamList.forEach(team => {
+        homeSel.innerHTML += `<option>${team}</option>`;
+        awaySel.innerHTML += `<option>${team}</option>`;
     });
 }
 
-function start() {
-    let home = document.getElementById('homeTeam').value;
-    let away = document.getElementById('awayTeam').value;
-    let money = +document.getElementById('betAmount').value;
-    let isFB = document.getElementById('sportType').value == 'football';
-    if (home == away) { alert("主客场不能相同"); return; }
-    document.getElementById('result').classList.remove('hide');
-
-    let odds = isFB ? {h:2.15,d:3.35,a:2.90} : {h:1.88,a:1.98};
-    renderOdds(odds,isFB);
-    drawChart(odds);
-    calc(odds,money,isFB);
-    makeReport(home,away,odds);
+// 生成模拟KPI数据
+function generateKPI() {
+    const payoutRate = (88 + Math.random() * 4).toFixed(1) + "%"; // 赔付率 88-92%
+    const hotIndex = Math.floor(Math.random() * 100); // 冷热指数 0-100
+    const trendArr = ["盘口平稳","轻微升盘","轻微降盘"];
+    const plateTrend = trendArr[Math.floor(Math.random()*3)];
+    const homeProb = (30 + Math.random()*30).toFixed(1) + "%";
+    const awayProb = (30 + Math.random()*30).toFixed(1) + "%";
+    return {payoutRate,hotIndex,plateTrend,homeProb,awayProb};
 }
 
-function renderOdds(o,f){
-    document.getElementById('oddsTable').innerHTML = f ? `
-<tr><th>类型</th><th>主胜</th><th>平局</th><th>客胜</th></tr>
-<tr><td>欧盘</td><td>${o.h}</td><td>${o.d}</td><td>${o.a}</td></tr>`:`
-<tr><th>类型</th><th>主胜</th><th>客胜</th></tr>
-<tr><td>标准</td><td>${o.h}</td><td>${o.a}</td></tr>`;
+function startAnalyze() {
+    const sportType = document.getElementById('sportType').value;
+    const league = document.getElementById('league').value;
+    const home = document.getElementById('homeTeam').value;
+    const away = document.getElementById('awayTeam').value;
+    const amount = Number(document.getElementById('betAmount').value) || 2;
+    if (home === away) return alert('主客队不能相同！');
+
+    const odds = sportType === 'football' ? generateFootballOdds() : generateBasketballOdds();
+    const kpi = generateKPI();
+
+    document.getElementById('resultArea').classList.remove('hide');
+    renderKPI(kpi);
+    renderOddsTable(odds, sportType, home, away);
+    drawTrendChart(odds, sportType);
+    calculateProfit(odds, amount, sportType);
+    createReport(home, away, league, odds, sportType, kpi);
 }
 
-function drawChart(o){
-    let ctx = document.getElementById('oddsChart').getContext('2d');
-    if(chart)chart.destroy();
-    chart = new Chart(ctx,{
-        type:'line',
-        data:{
-            labels:["24h前","20h","16h","12h","8h","4h","当前"],
-            datasets:[{label:"主胜",data:[o.h-0.1,o.h-0.05,o.h,o.h,o.h,o.h,o.h],borderColor:"red",fill:false},
-                     {label:"客胜",data:[o.a-0.1,o.a-0.05,o.a,o.a,o.a,o.a,o.a],borderColor:"blue",fill:false}]
-        },
-        options:{responsive:true,maintainAspectRatio:false}
-    });
+function renderKPI(kpi) {
+    document.getElementById('kpiBox').innerHTML = `
+        <div class="kpi-item"><div class="kpi-label">综合赔付率</div><div class="kpi-value">${kpi.payoutRate}</div></div>
+        <div class="kpi-item"><div class="kpi-label">市场冷热指数</div><div class="kpi-value">${kpi.hotIndex}</div></div>
+        <div class="kpi-item"><div class="kpi-label">盘口走势</div><div class="kpi-value">${kpi.plateTrend}</div></div>
+        <div class="kpi-item"><div class="kpi-label">主队理论概率</div><div class="kpi-value">${kpi.homeProb}</div></div>
+        <div class="kpi-item"><div class="kpi-label">客队理论概率</div><div class="kpi-value">${kpi.awayProb}</div></div>
+    `;
 }
 
-function calc(o,m,f){
-    let t = `投入：${m}元<br>收益=本金×赔率-本金<br><br>`;
-    if(f){
-        t+=`主胜：${(m*o.h).toFixed(2)}元 净+${(m*o.h-m).toFixed(2)}<br>`;
-        t+=`平局：${(m*o.d).toFixed(2)}元 净+${(m*o.d-m).toFixed(2)}<br>`;
-        t+=`客胜：${(m*o.a).toFixed(2)}元 净+${(m*o.a-m).toFixed(2)}`;
-    }else{
-        t+=`主胜：${(m*o.h).toFixed(2)}元 净+${(m*o.h-m).toFixed(2)}<br>`;
-        t+=`客胜：${(m*o.a).toFixed(2)}元 净+${(m*o.a-m).toFixed(2)}`;
+function generateFootballOdds() {
+    let win = (1.70 + Math.random() * 0.8).toFixed(2);
+    let draw = (2.90 + Math.random() * 0.9).toFixed(2);
+    let lose = (1.70 + Math.random() * 0.8).toFixed(2);
+    let letBall = (Math.floor(Math.random() * 5) - 2) + 0.5;
+    let letWin = (1.75 + Math.random() * 0.7).toFixed(2);
+    let letDraw = (2.90 + Math.random() * 0.7).toFixed(2);
+    let letLose = (1.75 + Math.random() * 0.7).toFixed(2);
+    let totalBall = [2.5, 3.5][Math.floor(Math.random() * 2)];
+    let bigBall = (1.85 + Math.random() * 0.1).toFixed(2);
+    let smallBall = (1.85 + Math.random() * 0.1).toFixed(2);
+    return { win, draw, lose, letBall, letWin, letDraw, letLose, totalBall, bigBall, smallBall };
+}
+
+function generateBasketballOdds() {
+    let hWin = (1.70 + Math.random() * 0.5).toFixed(2);
+    let aWin = (1.70 + Math.random() * 0.5).toFixed(2);
+    let spread = (Math.floor(Math.random() * 11) - 5) + 0.5;
+    let spreadH = (1.85 + Math.random() * 0.1).toFixed(2);
+    let spreadA = (1.85 + Math.random() * 0.1).toFixed(2);
+    let totalScore = (Math.floor(Math.random() * 41) + 180) + 0.5;
+    let overScore = (1.85 + Math.random() * 0.1).toFixed(2);
+    let underScore = (1.85 + Math.random() * 0.1).toFixed(2);
+    return { hWin, aWin, spread, spreadH, spreadA, totalScore, overScore, underScore };
+}
+
+function renderOddsTable(odds, type, home, away) {
+    let html = '';
+    if (type === 'football') {
+        html = `
+        <tr><th>玩法类型</th><th>主队(${home})</th><th>平局</th><th>客队(${away})</th></tr>
+        <tr><td>胜平负</td><td>胜 ${odds.win}</td><td>平 ${odds.draw}</td><td>负 ${odds.lose}</td></tr>
+        <tr><td>让球胜平负(${odds.letBall})</td><td>让胜 ${odds.letWin}</td><td>让平 ${odds.letDraw}</td><td>让负 ${odds.letLose}</td></tr>
+        <tr><td>大小球(总${odds.totalBall})</td><td>大球 ${odds.bigBall}</td><td>-</td><td>小球 ${odds.smallBall}</td></tr>
+        <tr><td>半全场</td><td>胜胜/平胜/负胜</td><td>平平</td><td>胜负/平负/负负</td></tr>
+        `;
+    } else {
+        html = `
+        <tr><th>玩法类型</th><th>主队(${home})</th><th>-</th><th>客队(${away})</th></tr>
+        <tr><td>胜负</td><td>主胜 ${odds.hWin}</td><td>-</td><td>客胜 ${odds.aWin}</td></tr>
+        <tr><td>让分胜负(${odds.spread})</td><td>让分胜 ${odds.spreadH}</td><td>-</td><td>让分胜 ${odds.spreadA}</td></tr>
+        <tr><td>大小分(总${odds.totalScore})</td><td>大分 ${odds.overScore}</td><td>-</td><td>小分 ${odds.underScore}</td></tr>
+        <tr><td>胜分差</td><td>1-5/6-10/11-15/16+</td><td>-</td><td>1-5/6-10/11-15/16+</td></tr>
+        `;
     }
-    document.getElementById('profitResult').innerHTML = t;
+    document.getElementById('oddsTable').innerHTML = html;
 }
 
-function makeReport(h,a,o){
-    let heat = o.h < o.a ? "主队更热" : "客队更热";
-    document.getElementById('report').innerHTML = `
-比赛：${h} vs ${a}<br><br>
-<span class="tag">热度</span> ${heat}<br>
-<span class="tag">走势</span> 赔率平稳<br>
-<span class="tag">状态</span> 球队状态正常<br><br>
-<strong>综合结论：数据仅供娱乐参考，理性看待，拒绝赌博。</strong>`;
+function drawTrendChart(odds, type) {
+    const ctx = document.getElementById('oddsChart').getContext('2d');
+    const timeAxis = ["24h前","20h","16h","12h","8h","4h","当前"];
+    let mainData, guestData;
+    if (type === 'football') {
+        mainData = timeAxis.map((_, idx) => idx === 6 ? odds.win : (parseFloat(odds.win) + (Math.random()*0.1-0.05)).toFixed(2));
+        guestData = timeAxis.map((_, idx) => idx === 6 ? odds.lose : (parseFloat(odds.lose) + (Math.random()*0.1-0.05)).toFixed(2));
+    } else {
+        mainData = timeAxis.map((_, idx) => idx === 6 ? odds.hWin : (parseFloat(odds.hWin) + (Math.random()*0.1-0.05)).toFixed(2));
+        guestData = timeAxis.map((_, idx) => idx === 6 ? odds.aWin : (parseFloat(odds.aWin) + (Math.random()*0.1-0.05)).toFixed(2));
+    }
+    if (chart) chart.destroy();
+    chart = new Chart(ctx, {
+        type: 'line',
+        data: { labels: timeAxis, datasets: [
+            { label: '主队赔率', data: mainData, borderColor: '#ff4757', borderWidth: 2, fill: false },
+            { label: '客队赔率', data: guestData, borderColor: '#3742fa', borderWidth: 2, fill: false }
+        ]},
+        options: { responsive: true, maintainAspectRatio: false }
+    });
+}
+
+function calculateProfit(odds, amount, type) {
+    let html = `投入本金：<strong>${amount} 元</strong><br>计算公式：奖金 = 本金 × 赔率，纯收益 = 奖金 - 本金<br><br>`;
+    if (type === 'football') {
+        html += `主胜：奖金 ${(amount*odds.win).toFixed(2)} 元，净收益 +${(amount*odds.win - amount).toFixed(2)}<br>`;
+        html += `平局：奖金 ${(amount*odds.draw).toFixed(2)} 元，净收益 +${(amount*odds.draw - amount).toFixed(2)}<br>`;
+        html += `客胜：奖金 ${(amount*odds.lose).toFixed(2)} 元，净收益 +${(amount*odds.lose - amount).toFixed(2)}<br>`;
+        html += `大小球大球：奖金 ${(amount*odds.bigBall).toFixed(2)} 元`;
+    } else {
+        html += `主胜：奖金 ${(amount*odds.hWin).toFixed(2)} 元，净收益 +${(amount*odds.hWin - amount).toFixed(2)}<br>`;
+        html += `客胜：奖金 ${(amount*odds.aWin).toFixed(2)} 元，净收益 +${(amount*odds.aWin - amount).toFixed(2)}<br>`;
+        html += `让分主胜：奖金 ${(amount*odds.spreadH).toFixed(2)} 元<br>`;
+        html += `大小分大分：奖金 ${(amount*odds.overScore).toFixed(2)} 元`;
+    }
+    document.getElementById('profitResult').innerHTML = html;
+}
+
+function createReport(home, away, league, odds, type, kpi) {
+    let hotTip = kpi.hotIndex > 60 ? "本场热度偏高，投注集中" : "本场热度均衡，资金分散";
+    let extraTip = type === 'football' 
+        ? `大小球${odds.totalBall}，让球${odds.letBall}，赔付率${kpi.payoutRate}，盘口走势${kpi.plateTrend}`
+        : `让分${odds.spread}，预设总分${odds.totalScore}，赔付率${kpi.payoutRate}，盘口走势${kpi.plateTrend}`;
+
+    const report = `
+【对阵】${home} VS ${away} ｜ 联赛：${league}<br><br>
+<span class="tag">热度判断</span> ${hotTip}<br>
+<span class="tag">盘口综合</span> ${extraTip}<br>
+<span class="tag">概率参考</span> 主队取胜概率 ${kpi.homeProb}，客队取胜概率 ${kpi.awayProb}<br>
+<span class="tag">状态参考</span> 两队近期竞技状态正常，历史交锋互有胜负。<br><br>
+<strong>温馨提示</strong>
+本数据为模拟盘口及KPI指标，仅用于学习演示。购彩请前往线下正规体彩门店，理性消费。
+    `;
+    document.getElementById('analysisReport').innerHTML = report;
 }
 </script>
 </body>
